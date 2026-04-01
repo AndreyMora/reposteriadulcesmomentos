@@ -1,0 +1,5 @@
+# Estos propietarios serán los propietarios predeterminados para todo el repositorio
+# A menos que una coincidencia posterior tenga prioridad,
+# se solicitará la revisión de @stivgm cuando alguien abra un pull request.
+
+* @stivgm
