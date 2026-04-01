@@ -2,13 +2,13 @@
 
 API REST con Express + Sequelize (MySQL), arquitectura MVC + capa de repositorios, autenticación JWT y RBAC (`resource.action`).
 
-## 📋 Requisitos
+## Requisitos
 
 - Node.js 20+
 - MySQL 8+
-- npm o yarn
+- npm
 
-## 🔧 Configuración
+## Configuración
 
 ### 1. Variables de entorno
 
@@ -47,6 +47,7 @@ COOKIE_SAME_SITE=lax # lax o strict, strict más seguro pero menos compatible
 # CORS - origen permitido del frontend
 CLIENT_URL=http://localhost:5173
 ```
+Para generar los secret usar el comando `openssl rand -hex 32` (en linux) o generar una donde consideren.
 
 ### 2. Instalar dependencias
 
@@ -68,7 +69,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-## 🚀 Ejecución
+## Ejecución
 
 ### Modo desarrollo (con nodemon)
 
@@ -79,16 +80,16 @@ npm run dev
 ### Modo producción
 
 ```bash
-npm start
+npm run start
 ```
 
-## 🧪 Testing
+## Testing
 
 ```bash
-npm test
+npm run test
 ```
 
-## 📊 Health Check
+## Health Check
 
 ```bash
 GET /api/health
@@ -96,7 +97,7 @@ GET /api/health
 
 Respuesta: `{ "status": "ok" }`
 
-## 🔐 Flujo de Autenticación
+## Flujo de Autenticación
 
 ### 1. Login - `POST /api/auth/login`
 
@@ -188,7 +189,7 @@ Revoca **todas las sesiones** del usuario autenticado.
 
 ---
 
-## 🔑 Autenticación de Endpoints Protegidos
+## Autenticación de Endpoints Protegidos
 
 Para acceder a endpoints que requieren autenticación, incluir el header:
 
@@ -208,7 +209,7 @@ curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
 
 ---
 
-## 🔓 Ciclo de vida del Token
+## Ciclo de vida del Token
 
 ```
 T0: Usuario hace login
@@ -235,7 +236,7 @@ Logout:
 
 ---
 
-## 🛡️ Notas de Seguridad
+## Notas de Seguridad
 
 ### 1. **Refresh Token en httpOnly Cookie**
 - ✅ No accesible desde JavaScript (protege contra XSS)
@@ -264,7 +265,7 @@ Logout:
 
 ---
 
-## 📂 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 src/
@@ -315,7 +316,7 @@ src/
 
 ---
 
-## 📖 Documentación de API
+## Documentación de API
 
 Acceder a Swagger UI en desarrollo:
 
@@ -325,7 +326,7 @@ http://localhost:3000/api-docs
 
 ---
 
-## 🔄 RBAC - Control de Acceso Basado en Roles
+## RBAC - Control de Acceso Basado en Roles
 
 ### Convención de Permisos
 ```
@@ -359,7 +360,7 @@ Algunos endpoints permiten acceso aunque no tengas todos los permisos:
 
 ---
 
-## 🐛 Debugging
+## Debugging
 
 ### Ver logs de queries SQL
 ```javascript
@@ -380,7 +381,7 @@ logging: console.log
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 ### Preparar para producción
 
@@ -419,7 +420,7 @@ CMD ["npm", "start"]
 
 ---
 
-## 📝 Notas Finales
+## Notas Finales
 
 - El sistema es stateless: cada request se valida independientemente
 - Los refresh tokens se rotan en cada uso (seguridad adicional)

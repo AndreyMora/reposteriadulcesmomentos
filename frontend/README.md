@@ -2,7 +2,7 @@
 
 Interfaz de usuario moderna construida con React, Vite y componentes de shadcn/ui.
 
-## 🚀 Características
+## Características
 
 - **Autenticación segura** con JWT y cookies httpOnly
 - **Enrutamiento dinámico** con rutas protegidas
@@ -11,12 +11,12 @@ Interfaz de usuario moderna construida con React, Vite y componentes de shadcn/u
 - **Interfaz responsiva** con Tailwind CSS
 - **Manejo automático de refresh tokens** con interceptores HTTP
 
-## 📋 Requisitos
+## Requisitos
 
 - Node.js 20 o superior
-- npm o yarn
+- npm
 
-## 🔧 Instalación
+## Instalación
 
 ```bash
 # Instalar dependencias
@@ -26,7 +26,7 @@ npm install
 echo "VITE_API_URL=http://localhost:3000/api" > .env.local
 ```
 
-## 🏃 Desarrollo
+## Desarrollo
 
 ```bash
 # Iniciar servidor de desarrollo
@@ -35,19 +35,19 @@ npm run dev
 
 Acceder en: `http://localhost:5173`
 
-## 🔨 Build para producción
+## Build para producción
 
 ```bash
 npm run build
 ```
 
-## 🔍 Linting
+## Linting
 
 ```bash
 npm run lint
 ```
 
-## 📂 Estructura de carpetas
+## Estructura de carpetas
 
 ```
 src/
@@ -76,7 +76,7 @@ src/
 └── main.jsx                 # Punto de entrada
 ```
 
-## 🔐 Flujo de autenticación
+## Flujo de autenticación
 
 ### Login
 ```javascript
@@ -107,9 +107,9 @@ src/
 5. Usuario es redirigido a /login
 ```
 
-## 🛠️ Configuración de variables de entorno
+## Configuración de variables de entorno
 
-Crear archivo `.env.local`:
+Crear archivo `.env`:
 
 ```env
 # URL de la API del backend
@@ -119,7 +119,7 @@ VITE_API_URL=http://localhost:3000/api
 **En desarrollo**: URL local (http://localhost:3000/api)
 **En producción**: URL del servidor
 
-## 📦 Dependencias principales
+## Dependencias principales
 
 - **react-router-dom** - Enrutamiento
 - **@tanstack/react-query** - Gestión de estado del servidor
@@ -129,7 +129,7 @@ VITE_API_URL=http://localhost:3000/api
 - **lucide-react** - Iconos
 - **sonner** - Notificaciones
 
-## 🎯 Componentes clave
+## Componentes clave
 
 ### AuthContext
 Gestiona:
@@ -151,13 +151,15 @@ Valida autenticación antes de renderizar:
 - Si hay token → renderiza componente protegido
 - Muestra spinner mientras carga autenticación
 
-## 🚦 Rutas disponibles
+## Rutas disponibles
 
 | Ruta | Tipo | Componente | Descripción |
 |------|------|-----------|-------------|
 | `/` | Pública | Navigate | Redirige a /login o /dashboard |
 | `/login` | Pública | LoginPage | Formulario de autenticación |
 | `/dashboard` | Privada | DashboardPage | Panel principal (requiere autenticación) |
+
+Agregar las rutas correspondientes segun se desarrollen los modulos.
 
 ## 🔄 Ciclo de vida del token
 
@@ -182,61 +184,20 @@ Si refreshToken expira:
   - Redirige a /login
 ```
 
-## 🧪 Testing
-
-Actualmente no hay tests configurados. Para agregar:
-
-```bash
-npm install --save-dev vitest @testing-library/react @testing-library/jest-dom
-```
-
-## 📊 Rendimiento
+## Rendimiento
 
 - **Code splitting** automático con Vite
 - **Lazy loading** de rutas con React.lazy()
 - **Cache** de queries con TanStack Query
 - **Minificación** en build de producción
 
-## 🐛 Debugging
 
-Para debugging de TanStack Query:
-```bash
-npm install @tanstack/react-query-devtools --save-dev
-```
-
-Luego agregar en App.jsx:
-```jsx
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-
-<QueryClientProvider client={queryClient}>
-  {/* ... */}
-  <ReactQueryDevtools initialIsOpen={false} />
-</QueryClientProvider>
-```
-
-## 🚀 Deployment
-
-### Vercel, Netlify, etc.
-
-1. Build: `npm run build`
-2. Output: carpeta `dist/`
-3. Configurar variable de entorno `VITE_API_URL` en el panel
-
-## 📝 Notas de desarrollo
+## Notas de desarrollo
 
 - Los componentes usan `"use client"` al inicio para compatibilidad
 - Tailwind CSS está configurado con Vite
-- Los colores y tema se pueden personalizar en `tailwind.config.js`
+- Se utilizo shadcn como libreria de componentes.
+- Los colores y tema se pueden personalizar según lo permita shadcn (leer documentación de shadcn)
 - Mantener sessionStorage limpio al cambiar usuarios
 
-## 🤝 Contribución
-
-Antes de hacer commit:
-```bash
-npm run lint
-```
-
-## 📄 Licencia
-
-MIT
 
