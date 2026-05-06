@@ -19,143 +19,111 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, LifeBuoyIcon, SendIcon, FrameIcon, PieChartIcon, MapIcon, TerminalIcon } from "lucide-react"
+import { 
+    House,
+   Gift, 
+   ShoppingCart, 
+   Users, 
+   Package, 
+   Van, 
+   CakeSlice,
+   LifeBuoyIcon,
+   SendIcon,
+   FrameIcon,
+   PieChartIcon, 
+   MapIcon,
+   Bell,
+   AlertCircle  } from "lucide-react"
+
+
+/* 
+pedidos, inventario, ventas, proveedores, usuarios, notificaciones y alertas*/
 
 const navData = {
   navMain: [
     {
-      title: "Playground",
-      url: "/playground",
+      title: "Inicio",
+      url: "/dashboard/inicio",
       icon: (
-        <TerminalSquareIcon />
+        <House />
       ),
-      isActive: true,
-      items: [
-        {
-          title: "History",
-          url: "/playground/history",
-        },
-        {
-          title: "Starred",
-          url: "/playground/starred",
-        },
-        {
-          title: "Settings",
-          url: "/playground/settings",
-        },
-      ],
     },
     {
-      title: "Models",
-      url: "/models",
+      title: "Pedidos",
+      url: "/dashboard/pedidos",
       icon: (
-        <BotIcon />
-      ),
-      items: [
-        {
-          title: "Genesis",
-          url: "/models/genesis",
-        },
-        {
-          title: "Explorer",
-          url: "/models/explorer",
-        },
-        {
-          title: "Quantum",
-          url: "/models/quantum",
-        },
-      ],
+        <Gift />
+      )
     },
     {
-      title: "Documentation",
-      url: "/documentation",
+      title: "Ventas",
+      url: "/dashboard/ventas",
       icon: (
-        <BookOpenIcon />
-      ),
-      items: [
-        {
-          title: "Introduction",
-          url: "/documentation/introduction",
-        },
-        {
-          title: "Get Started",
-          url: "/documentation/get-started",
-        },
-        {
-          title: "Tutorials",
-          url: "/documentation/tutorials",
-        },
-        {
-          title: "Changelog",
-          url: "/documentation/changelog",
-        },
-      ],
+        <ShoppingCart />
+      )
     },
     {
-      title: "Settings",
-      url: "/settings",
+      title: "Inventario",
+      url: "/dashboard/inventario",
       icon: (
-        <Settings2Icon />
-      ),
-      items: [
-        {
-          title: "General",
-          url: "/settings/general",
-        },
-        {
-          title: "Team",
-          url: "/settings/team",
-        },
-        {
-          title: "Billing",
-          url: "/settings/billing",
-        },
-        {
-          title: "Limits",
-          url: "/settings/limits",
-        },
-      ],
+        <Package />
+      )
+    },
+    
+    {
+      title: "Proveedores",
+      url: "/dashboard/proveedores",
+      icon: (
+        <Van />
+      )
+    },
+    {
+      title: "Usuarios",
+      url: "/dashboard/usuarios",
+      icon: ( 
+        <Users />
+      )
     },
   ],
   navSecondary: [
     {
-      title: "Support",
-      url: "#",
-      icon: (
-        <LifeBuoyIcon />
-      ),
+        title: "Support",
+        url: "#",
+        icon: (
+            <LifeBuoyIcon/>
+        ),
     },
     {
-      title: "Feedback",
-      url: "#",
-      icon: (
-        <SendIcon />
-      ),
+        title: "Feedback",
+        url: "#",
+        icon: (
+            <SendIcon/>
+        ),
     },
-  ],
-  projects: [
+],
+projects: [
     {
-      name: "Design Engineering",
-      url: "#",
-      icon: (
-        <FrameIcon />
-      ),
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: (
-        <PieChartIcon />
-      ),
+        name: "Design Engineering",
+        url: "#",
+        icon: (
+            <FrameIcon/>
+        ),
     },
     {
-      name: "Travel",
-      url: "#",
-      icon: (
-        <MapIcon />
-      ),
+        name: "Sales & Marketing",
+        url: "#",
+        icon: (
+            <PieChartIcon/>
+        ),
     },
-  ],
+    {
+        name: "Travel",
+        url: "#",
+        icon: (
+            <MapIcon/>
+        ),
+    },
+],
 }
 
 export function AppSidebar({
@@ -195,7 +163,7 @@ export function AppSidebar({
               <a href="/dashboard">
                 <div
                   className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <TerminalIcon className="size-4" />
+                  <CakeSlice className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">DulcesMomentos</span>

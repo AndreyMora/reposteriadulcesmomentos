@@ -5,6 +5,12 @@ import { LoginPage } from '@/pages/LoginPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ProtectedRoute } from '@/components/protected-route'
 import { useEffect } from 'react'
+import { InicioPage } from '@/pages/Modulos/InicioPage'
+import { PedidosPage } from '@/pages/Modulos/PedidosPage'
+import { VentasPage } from '@/pages/Modulos/VentasPage'
+import { InventarioPage } from '@/pages/Modulos/InventarioPage'
+import { ProveedoresPage } from '@/pages/Modulos/ProveedoresPage'
+import { UsuariosPage } from '@/pages/Modulos/UsuariosPage'
 
 function App() {
   const authContext = useAuth()
@@ -29,13 +35,22 @@ function App() {
         />
         <Route path="/login" element={<LoginPage />} />
         <Route
-          path="/dashboard"
+        
+        path="/dashboard"
           element={
             <ProtectedRoute>
               <DashboardPage />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route path="inicio" element={<InicioPage />} />
+          <Route path="pedidos" element={<PedidosPage />} />
+          <Route path="ventas" element={<VentasPage />} />
+          <Route path="inventario" element={<InventarioPage />} />
+          <Route path="proveedores" element={<ProveedoresPage />} />
+          <Route path="usuarios" element={<UsuariosPage />} />
+        </Route>
+          
       </Routes>
     </BrowserRouter>
   )
