@@ -1,8 +1,8 @@
-const express = require('express');
+const express = require("express");
 
-const authenticate = require('../../middlewares/authenticate');
-const csrfProtection = require('../../middlewares/protection');
-const AuthController = require('./auth.controller');
+const authenticate = require("../../middlewares/authenticate");
+const csrfProtection = require("../../middlewares/protection");
+const AuthController = require("./auth.controller");
 
 const router = express.Router();
 const authController = new AuthController();
@@ -48,7 +48,7 @@ const authController = new AuthController();
  *       401:
  *         description: Credenciales inválidas
  */
-router.post('/login', authController.login);
+router.post("/login", authController.login);
 
 /**
  * @swagger
@@ -71,7 +71,7 @@ router.post('/login', authController.login);
  *       401:
  *         description: Refresh token inválido o expirado
  */
-router.post('/refresh', csrfProtection, authController.refresh);
+router.post("/refresh", csrfProtection, authController.refresh);
 
 /**
  * @swagger
@@ -90,7 +90,7 @@ router.post('/refresh', csrfProtection, authController.refresh);
  *             schema:
  *               type: string
  */
-router.post('/logout', csrfProtection, authController.logout);
+router.post("/logout", csrfProtection, authController.logout);
 
 /**
  * @swagger
@@ -110,6 +110,11 @@ router.post('/logout', csrfProtection, authController.logout);
  *             schema:
  *               type: string
  */
-router.post('/logout-all', authenticate, csrfProtection, authController.logoutAll);
+router.post(
+	"/logout-all",
+	authenticate,
+	csrfProtection,
+	authController.logoutAll,
+);
 
 module.exports = router;
