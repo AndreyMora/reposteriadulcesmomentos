@@ -1,7 +1,7 @@
-const express = require('express');
+const express = require("express");
 
-const authRoutes = require('../modules/auth/auth.routes');
-const userRoutes = require('../modules/users/user.routes');
+const authRoutes = require("../modules/auth/auth.routes");
+const userRoutes = require("../modules/users/user.routes");
 
 const router = express.Router();
 
@@ -24,12 +24,11 @@ const router = express.Router();
  *                   type: string
  *                   example: ok
  */
-router.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok' });
+router.get("/health", (_req, res) => {
+	res.status(200).json({ status: "ok" });
 });
 
-router.use('/auth', authRoutes);
-router.use('/users', userRoutes);
+router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
 
 module.exports = router;
-

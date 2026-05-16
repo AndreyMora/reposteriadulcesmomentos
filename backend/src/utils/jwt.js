@@ -1,30 +1,29 @@
-const jwt = require('jsonwebtoken');
-const env = require('../config/env');
+const jwt = require("jsonwebtoken");
+const env = require("../config/env");
 
 function signAccessToken(payload) {
-  return jwt.sign(payload, env.jwt.accessSecret, {
-    expiresIn: env.jwt.accessExpiresIn
-  });
+	return jwt.sign(payload, env.jwt.accessSecret, {
+		expiresIn: env.jwt.accessExpiresIn,
+	});
 }
 
 function verifyAccessToken(token) {
-  return jwt.verify(token, env.jwt.accessSecret);
+	return jwt.verify(token, env.jwt.accessSecret);
 }
 
 function signRefreshToken(payload) {
-  return jwt.sign(payload, env.jwt.refreshSecret, {
-    expiresIn: `${env.jwt.refreshExpiresInDays}d`
-  });
+	return jwt.sign(payload, env.jwt.refreshSecret, {
+		expiresIn: `${env.jwt.refreshExpiresInDays}d`,
+	});
 }
 
 function verifyRefreshToken(token) {
-  return jwt.verify(token, env.jwt.refreshSecret);
+	return jwt.verify(token, env.jwt.refreshSecret);
 }
 
 module.exports = {
-  signAccessToken,
-  verifyAccessToken,
-  signRefreshToken,
-  verifyRefreshToken
+	signAccessToken,
+	verifyAccessToken,
+	signRefreshToken,
+	verifyRefreshToken,
 };
-
