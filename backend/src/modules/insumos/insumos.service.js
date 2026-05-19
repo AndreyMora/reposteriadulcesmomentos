@@ -16,6 +16,8 @@ class InsumosService extends BaseService {
 	}
 
 	async create(payload) {
+		console.log("payload recibido:", payload);
+
 		if (!payload.nombre) {
 			throw new HttpError(400, "El nombre del insumo es requerido");
 		}

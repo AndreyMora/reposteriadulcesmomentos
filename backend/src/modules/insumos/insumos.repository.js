@@ -9,29 +9,29 @@ class InsumosRepository extends BaseRepository {
 
 	findAll(options = {}) {
 		return this.model.findAll({
-			include: [{ model: Proveedor, as: "proveedor" }],
-			...options,
+		include: [{ model: Proveedor, as: "proveedor" }],
+		...options,
 		});
 	}
 
 	findById(id, options = {}) {
 		return this.model.findByPk(id, {
-			include: [{ model: Proveedor, as: "proveedor" }],
-			...options,
+		include: [{ model: Proveedor, as: "proveedor" }],
+		...options,
 		});
 	}
 
 	searchByName(search, options = {}) {
 		return this.model.findAll({
-			where: {
-				nombre: {
-					[Op.iLike]: `%${search}%`,
-				},
+		where: {
+			nombre: {
+			[Op.like]: `%${search}%`,   // <- cambiar iLike por like
 			},
-			include: [{ model: Proveedor, as: "proveedor" }],
-			...options,
+		},
+		include: [{ model: Proveedor, as: "proveedor" }],
+		...options,
 		});
 	}
-}
+	}
 
 module.exports = InsumosRepository;
