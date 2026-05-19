@@ -2,6 +2,9 @@ const express = require("express");
 
 const authRoutes = require("../modules/auth/auth.routes");
 const userRoutes = require("../modules/users/user.routes");
+const insumosRoutes = require("../modules/insumos/insumos.routes");
+const recetasRoutes = require("../modules/recetas/recetas.routes");
+const productosRoutes = require("../modules/productos/productos.routes");
 
 const router = express.Router();
 
@@ -30,5 +33,8 @@ router.get("/health", (_req, res) => {
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
+router.use("/insumos", insumosRoutes);
+router.use("/recetas", recetasRoutes);
+router.use("/productos", productosRoutes);
 
 module.exports = router;

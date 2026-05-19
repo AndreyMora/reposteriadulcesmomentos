@@ -17,23 +17,24 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem,
+SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { 
     House,
-   Gift, 
-   ShoppingCart, 
-   Users, 
-   Package, 
-   Van, 
-   CakeSlice,
-   LifeBuoyIcon,
-   SendIcon,
-   FrameIcon,
-   PieChartIcon, 
-   MapIcon,
-   Bell,
-   AlertCircle  } from "lucide-react"
+    Gift, 
+    ShoppingCart, 
+    Users, 
+    Package, 
+    Van, 
+    CakeSlice,
+    LifeBuoyIcon,
+    SendIcon,
+    FrameIcon,
+    PieChartIcon, 
+    MapIcon,
+    Bell,
+    AlertCircle,
+    Box } from "lucide-react"
 
 
 /* 
@@ -65,9 +66,22 @@ const navData = {
     {
       title: "Inventario",
       url: "/dashboard/inventario",
-      icon: (
-        <Package />
-      )
+      icon: <Package />,
+      items: [
+        {
+          title: "productos",
+          url: "/dashboard/inventario/productos",
+          icon: <Box />
+        },
+        {
+          title: "insumos",
+          url: "/dashboard/inventario/insumos"
+        },
+        {
+          title: "recetas",
+          url: "/dashboard/inventario/recetas"
+        }
+      ]
     },
     
     {

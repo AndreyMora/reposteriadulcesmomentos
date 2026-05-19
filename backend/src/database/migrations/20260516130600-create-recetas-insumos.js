@@ -19,7 +19,7 @@ module.exports = {
 				allowNull: false,
 			},
 			unidadMedida: {
-				type: Sequelize.STRING(50),
+				type: Sequelize.DECIMAL(10, 2),
 				allowNull: false,
 			},
 		});

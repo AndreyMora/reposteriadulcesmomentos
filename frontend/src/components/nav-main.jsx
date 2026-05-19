@@ -20,20 +20,20 @@ import { ChevronRightIcon } from "lucide-react"
 const isRoutable = (url) => url && url !== "#"
 
 const normalizePath = (path) => {
-  if(!path) return "/"
-  return path.length > 1 ? path.replace(/\/$/, "") : path
-}
+    if(!path) return "/"
+    return path.length > 1 ? path.replace(/\/$/, "") : path
+    }
 
 export function NavMain({items}) {
-  const {pathname} = useLocation()
-  const currentPath = normalizePath(pathname)
+    const {pathname} = useLocation()
+    const currentPath = normalizePath(pathname)
 
-  const isActiveUrl = (url) => {
-    if(!isRoutable(url)) return false
-    return currentPath === normalizePath(url)
-  }
+    const isActiveUrl = (url) => {
+        if(!isRoutable(url)) return false
+        return currentPath === normalizePath(url)
+    }
 
-  return (
+    return (
     <SidebarGroup>
         <SidebarGroupLabel>Plataforma</SidebarGroupLabel>
         <SidebarMenu>
@@ -62,7 +62,6 @@ export function NavMain({items}) {
                                     </span>
                                 )}
                             </SidebarMenuButton>
-
                             {item.items?.length ? (
                                 <>
                                     <CollapsibleTrigger asChild>
@@ -76,7 +75,6 @@ export function NavMain({items}) {
                                         <SidebarMenuSub>
                                             {item.items.map((subItem) => {
                                                 const subActive = isActiveUrl(subItem.url)
-
                                                 return (
                                                     <SidebarMenuSubItem key={subItem.title}>
                                                         <SidebarMenuSubButton asChild isActive={subActive}>

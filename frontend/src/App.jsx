@@ -11,6 +11,9 @@ import { VentasPage } from '@/pages/Modulos/VentasPage'
 import { InventarioPage } from '@/pages/Modulos/InventarioPage'
 import { ProveedoresPage } from '@/pages/Modulos/ProveedoresPage'
 import { UsuariosPage } from '@/pages/Modulos/UsuariosPage'
+import { ProductosPage } from './pages/Modulos/Inventario/ProductosPage'
+import { InsumosPage } from './pages/Modulos/Inventario/InsumosPage'
+import { RecetasPage } from './pages/Modulos/Inventario/RecetasPage'
 
 function App() {
   const authContext = useAuth()
@@ -46,7 +49,13 @@ function App() {
           <Route path="inicio" element={<InicioPage />} />
           <Route path="pedidos" element={<PedidosPage />} />
           <Route path="ventas" element={<VentasPage />} />
-          <Route path="inventario" element={<InventarioPage />} />
+
+          <Route path="inventario" element={<InventarioPage />}>
+            <Route path="productos" element={<ProductosPage />} />
+            <Route path="insumos" element={<InsumosPage />} />
+            <Route path="recetas" element={<RecetasPage/>}/>
+          </Route>
+
           <Route path="proveedores" element={<ProveedoresPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
         </Route>

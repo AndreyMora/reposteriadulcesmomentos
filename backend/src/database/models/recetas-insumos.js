@@ -20,7 +20,7 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false,
         },
         unidadMedida: {
-            type: DataTypes.STRING(50),
+            type: DataTypes.DECIMAL(10,2),
             allowNull: false,
         }
     },{
