@@ -5,6 +5,7 @@ const userRoutes = require("../modules/users/user.routes");
 const insumosRoutes = require("../modules/insumos/insumos.routes");
 const recetasRoutes = require("../modules/recetas/recetas.routes");
 const productosRoutes = require("../modules/productos/productos.routes");
+const proveedoresRoutes = require("../modules/proveedores/proveedores.routes");
 
 const router = express.Router();
 
@@ -36,5 +37,6 @@ router.use("/users", userRoutes);
 router.use("/insumos", insumosRoutes);
 router.use("/recetas", recetasRoutes);
 router.use("/productos", productosRoutes);
+router.use("/proveedores", proveedoresRoutes);
 
 module.exports = router;
