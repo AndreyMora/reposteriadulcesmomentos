@@ -9,12 +9,13 @@ class InsumosController extends BaseController {
 
 	async list(req, res, next) {
 		try {
-			const items = await this.service.list(req.query);
-			res.status(200).json(items);
+		const items = await this.service.list(req.query);
+		res.status(200).json(items);
 		} catch (error) {
-			next(error);
+		console.error(error);
+		next(error);
 		}
 	}
-}
+	}
 
 module.exports = InsumosController;
