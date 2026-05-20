@@ -3,19 +3,48 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import { proveedoresService } from "@/lib/services/proveedoresService";
+
 const defaultValues = {
   nombre: "",
   stockActual: 0,
   stockMin: 0,
   unidadMedida: 0,
   costoRef: 0,
-  activo: true,
   proveedorId: "",
 };
 
 export function InsumosForm({ insumo, onSubmit, onCancel }) {
   const [formData, setFormData] = useState(defaultValues);
+  const [proveedores, setProveedores] = useState([]);
+  const [loadingProveedores, setLoadingProveedores] = useState(false);
 
+  // 🔥 CARGAR PROVEEDORES
+  useEffect(() => {
+    const fetchProveedores = async () => {
+      try {
+        setLoadingProveedores(true);
+        const data = await proveedoresService.list();
+        setProveedores(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Error al cargar proveedores", error);
+      } finally {
+        setLoadingProveedores(false);
+      }
+    };
+
+    fetchProveedores();
+  }, []);
+
+  // 🔥 EDIT MODE
   useEffect(() => {
     if (insumo) {
       setFormData({
@@ -24,8 +53,7 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
         stockMin: insumo.stockMin ?? 0,
         unidadMedida: insumo.unidadMedida ?? 0,
         costoRef: insumo.costoRef ?? 0,
-        activo: insumo.activo ?? true,
-        proveedorId: insumo.proveedorId || "",
+        proveedorId: insumo.proveedorId || insumo.proveedor?.id || "",
       });
     } else {
       setFormData(defaultValues);
@@ -33,17 +61,20 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
   }, [insumo]);
 
   const handleChange = (event) => {
-    const { name, value, type, checked } = event.target;
+    const { name, value } = event.target;
+
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
     onSubmit({
       ...formData,
+      proveedorId: formData.proveedorId || null, // 🔥 evita string vacío
       stockActual: Number(formData.stockActual),
       stockMin: Number(formData.stockMin),
       unidadMedida: Number(formData.unidadMedida),
@@ -52,25 +83,57 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-white p-4 shadow-sm">
+    <form className="space-y-4 rounded-xl bg-white p-4 shadow-sm" onSubmit={handleSubmit}>
+      
+      {/* NOMBRE + PROVEEDOR */}
       <div className="grid gap-4 md:grid-cols-2">
+
         <div>
           <Label>Nombre</Label>
-          <Input name="nombre" value={formData.nombre} onChange={handleChange} required />
-        </div>
-        <div>
-          <Label>Proveedor ID</Label>
           <Input
-            name="proveedorId"
-            value={formData.proveedorId}
+            name="nombre"
+            value={formData.nombre}
             onChange={handleChange}
-            placeholder="UUID del proveedor"
             required
           />
         </div>
+
+        <div>
+          <Label>Proveedor</Label>
+
+          <Select
+            value={formData.proveedorId}
+            onValueChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                proveedorId: value,
+              }))
+            }
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Seleccionar proveedor" />
+            </SelectTrigger>
+
+            <SelectContent>
+              {loadingProveedores ? (
+                <SelectItem value="loading" disabled>
+                  Cargando...
+                </SelectItem>
+              ) : (
+                proveedores.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.nombre}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
+      {/* STOCK */}
       <div className="grid gap-4 md:grid-cols-3">
+
         <div>
           <Label>Stock actual</Label>
           <Input
@@ -81,6 +144,7 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
             required
           />
         </div>
+
         <div>
           <Label>Stock mínimo</Label>
           <Input
@@ -91,46 +155,33 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
             required
           />
         </div>
+
         <div>
-          <Label>Unidad de medida (gramos)</Label>
+          <Label>Unidad de medida</Label>
           <Input
             name="unidadMedida"
             type="number"
-            min="0"
-            step="0.01"
             value={formData.unidadMedida}
             onChange={handleChange}
-            placeholder="1000"
             required
           />
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <Label>Costo de referencia</Label>
-          <Input
-            name="costoRef"
-            type="number"
-            value={formData.costoRef}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <div className="flex items-end gap-3">
-          <Label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="activo"
-              checked={formData.activo}
-              onChange={handleChange}
-            />
-            Activo
-          </Label>
-        </div>
+      {/* COSTO */}
+      <div>
+        <Label>Costo de referencia</Label>
+        <Input
+          name="costoRef"
+          type="number"
+          value={formData.costoRef}
+          onChange={handleChange}
+          required
+        />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {/* BOTONES */}
+      <div className="flex gap-2">
         <Button type="submit">Guardar insumo</Button>
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar

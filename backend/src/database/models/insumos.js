@@ -50,6 +50,7 @@ module.exports = (sequelize, DataTypes) => {
         activo: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
+            defaultValue: true
         },
         proveedorId: {
             type: DataTypes.UUID,

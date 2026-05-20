@@ -1,28 +1,20 @@
 import { apiClient } from "@/lib/axios-client";
 
 export const proveedoresService = {
-    list: () =>
+    list: (search) =>
         apiClient
-        .get("/proveedores")
-        .then((response) => response.data),
+        .get("/proveedores", { params: search ? { search } : {} })
+        .then((res) => res.data),
 
     getById: (id) =>
-        apiClient
-        .get(`/proveedores/${id}`)
-        .then((response) => response.data),
+        apiClient.get(`/proveedores/${id}`).then((res) => res.data),
 
     create: (payload) =>
-        apiClient
-        .post("/proveedores", payload)
-        .then((response) => response.data),
+        apiClient.post("/proveedores", payload).then((res) => res.data),
 
     update: (id, payload) =>
-        apiClient
-        .put(`/proveedores/${id}`, payload)
-        .then((response) => response.data),
+        apiClient.put(`/proveedores/${id}`, payload).then((res) => res.data),
 
     remove: (id) =>
-        apiClient
-        .delete(`/proveedores/${id}`)
-        .then((response) => response.data),
+        apiClient.delete(`/proveedores/${id}`).then((res) => res.data),
 };

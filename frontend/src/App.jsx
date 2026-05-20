@@ -9,11 +9,11 @@ import { InicioPage } from '@/pages/Modulos/InicioPage'
 import { PedidosPage } from '@/pages/Modulos/PedidosPage'
 import { VentasPage } from '@/pages/Modulos/VentasPage'
 import { InventarioPage } from '@/pages/Modulos/InventarioPage'
-import { ProveedoresPage } from '@/pages/Modulos/ProveedoresPage'
 import { UsuariosPage } from '@/pages/Modulos/UsuariosPage'
 import { ProductosPage } from './pages/Modulos/Inventario/ProductosPage'
 import { InsumosPage } from './pages/Modulos/Inventario/InsumosPage'
 import { RecetasPage } from './pages/Modulos/Inventario/RecetasPage'
+import { ProveedoresView } from "@/pages/Modulos/proveedores/ProveedoresView";
 
 function App() {
   const authContext = useAuth()
@@ -56,7 +56,7 @@ function App() {
             <Route path="recetas" element={<RecetasPage/>}/>
           </Route>
 
-          <Route path="proveedores" element={<ProveedoresPage />} />
+          <Route path="proveedores" element={<ProveedoresView />} />
           <Route path="usuarios" element={<UsuariosPage />} />
         </Route>
           
