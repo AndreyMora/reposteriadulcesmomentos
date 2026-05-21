@@ -11,49 +11,51 @@ import { VentasPage } from '@/pages/Modulos/VentasPage'
 import { InventarioPage } from '@/pages/Modulos/InventarioPage'
 import { ProveedoresPage } from '@/pages/Modulos/ProveedoresPage'
 import { UsuariosPage } from '@/pages/Modulos/UsuariosPage'
+import { ClientesPage } from '@/pages/Modulos/ClientesPage'
 
 function App() {
-  const authContext = useAuth()
+	const authContext = useAuth()
 
-  // Establecer contexto de autenticación en el cliente HTTP
-  useEffect(() => {
-    setAuthContext(authContext)
-  }, [authContext])
+	// Establecer contexto de autenticación en el cliente HTTP
+	useEffect(() => {
+		setAuthContext(authContext)
+	}, [authContext])
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            authContext.isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route path="/login" element={<LoginPage />} />
-        <Route
+	return (
+		<BrowserRouter>
+			<Routes>
+				<Route
+					path="/"
+					element={
+						authContext.isAuthenticated ? (
+							<Navigate to="/dashboard" replace />
+						) : (
+							<Navigate to="/login" replace />
+						)
+					}
+				/>
+				<Route path="/login" element={<LoginPage />} />
+				<Route
         
-        path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="inicio" element={<InicioPage />} />
-          <Route path="pedidos" element={<PedidosPage />} />
-          <Route path="ventas" element={<VentasPage />} />
-          <Route path="inventario" element={<InventarioPage />} />
-          <Route path="proveedores" element={<ProveedoresPage />} />
-          <Route path="usuarios" element={<UsuariosPage />} />
-        </Route>
+					path="/dashboard"
+					element={
+						<ProtectedRoute>
+							<DashboardPage />
+						</ProtectedRoute>
+					}
+				>
+					<Route path="inicio" element={<InicioPage />} />
+					<Route path="pedidos" element={<PedidosPage />} />
+					<Route path="ventas" element={<VentasPage />} />
+					<Route path="inventario" element={<InventarioPage />} />
+					<Route path="proveedores" element={<ProveedoresPage />} />
+					<Route path="usuarios" element={<UsuariosPage />} />
+					<Route path="clientes" element={<ClientesPage />} />
+				</Route>
           
-      </Routes>
-    </BrowserRouter>
-  )
+			</Routes>
+		</BrowserRouter>
+	)
 }
 
 export default App

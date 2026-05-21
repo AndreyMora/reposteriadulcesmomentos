@@ -11,7 +11,11 @@
 		"db:migrate": "sequelize-cli db:migrate",
 		"db:migrate:undo": "sequelize-cli db:migrate:undo",
 		"db:seed": "sequelize-cli db:seed:all",
-		"db:seed:undo": "sequelize-cli db:seed:undo:all"
+		"db:seed:undo": "sequelize-cli db:seed:undo:all",
+        "format": "biome format --write .",
+        "lint": "biome lint .",
+        "check": "biome check .",
+        "check:fix": "biome check --write ."
 	},
 	"dependencies": {
 		"bcryptjs": "^2.4.3",
