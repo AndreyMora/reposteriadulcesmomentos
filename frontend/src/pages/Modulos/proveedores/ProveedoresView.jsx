@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProveedoresForm } from "./components/ProveedoresForm";
 import { ProveedoresTable } from "./components/ProveedoresTable";
 import { proveedoresService } from "@/lib/services/proveedoresService";
@@ -12,6 +13,7 @@ export function ProveedoresView() {
   const [search, setSearch] = useState("");
   const [editingProveedor, setEditingProveedor] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     fetchProveedores();
@@ -59,14 +61,19 @@ export function ProveedoresView() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este proveedor?")) return;
+    setDeleteTarget(id);
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await proveedoresService.remove(id);
+      await proveedoresService.remove(deleteTarget);
       toast.success("Proveedor eliminado");
       fetchProveedores(search);
     } catch (error) {
       toast.error(error.response?.data?.message || "Error al eliminar proveedor");
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -116,6 +123,14 @@ export function ProveedoresView() {
           setShowForm(true);
         }}
         onDelete={handleDelete}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar proveedor"
+        message="¿Estás seguro de eliminar este proveedor? Esta acción no se puede deshacer."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

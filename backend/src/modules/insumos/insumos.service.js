@@ -27,7 +27,11 @@ class InsumosService extends BaseService {
 		}
 
 		if (payload.unidadMedida == null || payload.unidadMedida === "" || Number.isNaN(Number(payload.unidadMedida))) {
-			throw new HttpError(400, "La unidad de medida debe ser un número válido en gramos");
+			throw new HttpError(400, "La unidad de medida debe ser un número válido");
+		}
+
+		if (!payload.tipoUnidad) {
+			throw new HttpError(400, "El tipo de unidad es requerido");
 		}
 
 		if (payload.costoRef == null) {
@@ -48,16 +52,20 @@ class InsumosService extends BaseService {
 	}
 
 	async update(id, payload) {
-		if (payload.nombre === "" || payload.nombre == null) {
+		if ("nombre" in payload && (payload.nombre === "" || payload.nombre == null)) {
 			throw new HttpError(400, "El nombre del insumo es requerido");
 		}
 
 		if (payload.unidadMedida != null && payload.unidadMedida !== "" && Number.isNaN(Number(payload.unidadMedida))) {
-			throw new HttpError(400, "La unidad de medida debe ser un número válido en gramos");
+			throw new HttpError(400, "La unidad de medida debe ser un número válido");
 		}
 
 		if (payload.unidadMedida != null) {
 			payload.unidadMedida = Number(payload.unidadMedida);
+		}
+
+		if (payload.tipoUnidad != null && payload.tipoUnidad === "") {
+			throw new HttpError(400, "El tipo de unidad no puede estar vacío");
 		}
 
 		return super.update(id, payload);

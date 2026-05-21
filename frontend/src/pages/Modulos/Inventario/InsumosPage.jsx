@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { InsumosForm } from "./components/InsumosForm";
 import { InsumosTable } from "./components/InsumosTable";
 import { insumosService } from "@/lib/services/insumosService";
@@ -12,6 +13,7 @@ export function InsumosPage() {
   const [search, setSearch] = useState("");
   const [editingInsumo, setEditingInsumo] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     fetchInsumos();
@@ -58,17 +60,30 @@ export function InsumosPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este insumo?")) {
-      return;
-    }
-
+  const handleAddStock = async (id, quantity, currentStock) => {
     try {
-      await insumosService.remove(id);
+      await insumosService.update(id, { stockActual: currentStock + quantity });
+      toast.success(`Stock actualizado: +${quantity}`);
+      fetchInsumos(search);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Error al actualizar stock");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    setDeleteTarget(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await insumosService.remove(deleteTarget);
       toast.success("Insumo eliminado");
       fetchInsumos(search);
     } catch (error) {
       toast.error(error.response?.data?.message || "Error al eliminar insumo");
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -106,6 +121,15 @@ export function InsumosPage() {
         data={insumos}
         onEdit={(item) => { setEditingInsumo(item); setShowForm(true); }}
         onDelete={handleDelete}
+        onAddStock={handleAddStock}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar insumo"
+        message="¿Estás seguro de eliminar este insumo? Esta acción no se puede deshacer."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

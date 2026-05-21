@@ -1,4 +1,4 @@
-const { Producto, Receta, Categoria } = require("../../database/models");
+const { Producto, Receta, Categoria, Insumo } = require("../../database/models");
 const BaseRepository = require("../_shared/crud/base.repository");
 
 class ProductosRepository extends BaseRepository {
@@ -23,6 +23,18 @@ class ProductosRepository extends BaseRepository {
 				{ model: Categoria, as: "categoria" },
 			],
 			...options,
+		});
+	}
+
+	findRecipeWithInsumos(recetaId) {
+		return Receta.findByPk(recetaId, {
+			include: [
+				{
+					model: Insumo,
+					as: "insumos",
+					through: { attributes: ["cantidadReq", "unidadMedida", "tipoUnidad"] },
+				},
+			],
 		});
 	}
 }

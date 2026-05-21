@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProductosForm } from "./components/ProductosForm";
 import { ProductosTable } from "./components/ProductosTable";
 import { productosService } from "@/lib/services/productosService";
@@ -12,6 +13,7 @@ export function ProductosPage() {
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingProducto, setEditingProducto] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     fetchProductos();
@@ -64,16 +66,19 @@ export function ProductosPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este producto?")) {
-      return;
-    }
+    setDeleteTarget(id);
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await productosService.remove(id);
+      await productosService.remove(deleteTarget);
       toast.success("Producto eliminado");
       fetchProductos();
     } catch (error) {
       toast.error(error.response?.data?.message || "Error al eliminar producto");
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -103,6 +108,14 @@ export function ProductosPage() {
         data={productos}
         onEdit={(item) => { setEditingProducto(item); setShowForm(true); }}
         onDelete={handleDelete}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar producto"
+        message="¿Estás seguro de eliminar este producto? Esta acción no se puede deshacer."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

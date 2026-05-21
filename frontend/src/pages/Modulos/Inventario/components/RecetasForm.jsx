@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const defaultForm = {
   nombre: "",
   descripcion: "",
+  cantidad: 1,
   insumos: [],
   insumoFilter: "",
 };
@@ -19,12 +20,15 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
       setFormData({
         nombre: recipe.nombre || "",
         descripcion: recipe.descripcion || "",
+        cantidad: recipe.cantidad ?? 1,
         insumos:
           recipe.insumos?.map((item) => ({
             insumoId: item.id,
             nombre: item.nombre,
+            tipoUnidad: item.tipoUnidad || item.RecetaInsumo?.tipoUnidad || "g",
             cantidadReq: item.RecetaInsumo?.cantidadReq ?? 0,
             unidadMedida: item.RecetaInsumo?.unidadMedida ?? 0,
+            baseUnidadMedida: item.unidadMedida ?? item.RecetaInsumo?.unidadMedida ?? 0,
           })) || [],
         insumoFilter: "",
       });
@@ -50,7 +54,25 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
   const handleItemChange = (index, field, value) => {
     setFormData((prev) => {
       const next = [...prev.insumos];
-      next[index] = { ...next[index], [field]: value };
+      const item = next[index];
+      const base = item.baseUnidadMedida;
+
+      if (field === "cantidadReq" && base > 0) {
+        next[index] = {
+          ...item,
+          cantidadReq: value,
+          unidadMedida: (Number(value) * base).toFixed(2),
+        };
+      } else if (field === "unidadMedida" && base > 0) {
+        next[index] = {
+          ...item,
+          unidadMedida: value,
+          cantidadReq: value ? (Number(value) / base).toFixed(4) : "",
+        };
+      } else {
+        next[index] = { ...item, [field]: value };
+      }
+
       return { ...prev, insumos: next };
     });
   };
@@ -60,7 +82,14 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
       ...prev,
       insumos: [
         ...prev.insumos,
-        { insumoId: insumo.id, nombre: insumo.nombre, cantidadReq: 0, unidadMedida: 0 },
+        { 
+          insumoId: insumo.id, 
+          nombre: insumo.nombre, 
+          tipoUnidad: insumo.tipoUnidad || "g",
+          cantidadReq: 1, 
+          unidadMedida: insumo.unidadMedida || 0,
+          baseUnidadMedida: insumo.unidadMedida || 0,
+        },
       ],
       insumoFilter: "",
     }));
@@ -78,10 +107,12 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
     onSubmit({
       nombre: formData.nombre,
       descripcion: formData.descripcion,
+      cantidad: Number(formData.cantidad),
       insumos: formData.insumos.map((item) => ({
         insumoId: item.insumoId,
         cantidadReq: Number(item.cantidadReq),
         unidadMedida: Number(item.unidadMedida),
+        tipoUnidad: item.tipoUnidad,
       })),
     });
   };
@@ -96,6 +127,18 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
         <div>
           <Label>Descripción</Label>
           <Input name="descripcion" value={formData.descripcion} onChange={handleChange} required />
+        </div>
+        <div>
+          <Label>Cantidad</Label>
+          <Input
+            name="cantidad"
+            type="number"
+            min="1"
+            value={formData.cantidad}
+            onChange={handleChange}
+            placeholder="ej: 6"
+            required
+          />
         </div>
       </div>
 
@@ -140,26 +183,28 @@ export function RecetasForm({ recipe, insumos, onSubmit, onCancel }) {
             <div key={item.insumoId} className="grid gap-4 rounded-lg bg-muted/30 p-3 md:grid-cols-4">
               <div className="md:col-span-1">
                 <Label>Insumo</Label>
-                <div>{item.nombre}</div>
+                <div>{item.nombre} <span className="text-sm text-muted-foreground">({item.tipoUnidad})</span></div>
               </div>
               <div>
                 <Label>Cantidad requerida</Label>
                 <Input
                   type="number"
+                  step="0.01"
                   value={item.cantidadReq}
                   onChange={(event) => handleItemChange(index, "cantidadReq", event.target.value)}
+                  placeholder="ej: 1"
                   required
                 />
               </div>
               <div>
-                <Label>Unidad (gramos)</Label>
+                <Label>Cantidad en {item.tipoUnidad}</Label>
                 <Input
                   type="number"
                   min="0"
                   step="0.01"
                   value={item.unidadMedida}
                   onChange={(event) => handleItemChange(index, "unidadMedida", event.target.value)}
-                  placeholder="1000"
+                  placeholder="ej: 1000"
                   required
                 />
               </div>

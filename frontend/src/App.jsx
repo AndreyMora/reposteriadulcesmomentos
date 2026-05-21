@@ -14,6 +14,7 @@ import { ProductosPage } from './pages/Modulos/Inventario/ProductosPage'
 import { InsumosPage } from './pages/Modulos/Inventario/InsumosPage'
 import { RecetasPage } from './pages/Modulos/Inventario/RecetasPage'
 import { ProveedoresView } from "@/pages/Modulos/proveedores/ProveedoresView";
+import { Toaster } from "@/components/ui/sonner";
 
 function App() {
   const authContext = useAuth()
@@ -61,6 +62,7 @@ function App() {
         </Route>
           
       </Routes>
+      <Toaster />
     </BrowserRouter>
   )
 }

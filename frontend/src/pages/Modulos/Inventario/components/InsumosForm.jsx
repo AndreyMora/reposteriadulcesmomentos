@@ -18,9 +18,20 @@ const defaultValues = {
   stockActual: 0,
   stockMin: 0,
   unidadMedida: 0,
+  tipoUnidad: "g",
   costoRef: 0,
+  activo: true,
   proveedorId: "",
 };
+
+const UNIT_OPTIONS = [
+  { value: "ml", label: "Mililitros (ml)" },
+  { value: "l", label: "Litros (l)" },
+  { value: "lb", label: "Libras (lb)" },
+  { value: "oz", label: "Onzas (oz)" },
+  { value: "mg", label: "Miligramos (mg)" },
+  { value: "g", label: "Gramos (g)" },
+];
 
 export function InsumosForm({ insumo, onSubmit, onCancel }) {
   const [formData, setFormData] = useState(defaultValues);
@@ -52,7 +63,9 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
         stockActual: insumo.stockActual ?? 0,
         stockMin: insumo.stockMin ?? 0,
         unidadMedida: insumo.unidadMedida ?? 0,
+        tipoUnidad: insumo.tipoUnidad || "g",
         costoRef: insumo.costoRef ?? 0,
+        activo: insumo.activo ?? true,
         proveedorId: insumo.proveedorId || insumo.proveedor?.id || "",
       });
     } else {
@@ -74,11 +87,13 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
 
     onSubmit({
       ...formData,
-      proveedorId: formData.proveedorId || null, // 🔥 evita string vacío
+      proveedorId: formData.proveedorId || null,
       stockActual: Number(formData.stockActual),
       stockMin: Number(formData.stockMin),
       unidadMedida: Number(formData.unidadMedida),
+      tipoUnidad: formData.tipoUnidad,
       costoRef: Number(formData.costoRef),
+      activo: Boolean(formData.activo),
     });
   };
 
@@ -131,42 +146,73 @@ export function InsumosForm({ insumo, onSubmit, onCancel }) {
         </div>
       </div>
 
-      {/* STOCK */}
-      <div className="grid gap-4 md:grid-cols-3">
+       {/* STOCK */}
+       <div className="grid gap-4 md:grid-cols-2">
 
-        <div>
-          <Label>Stock actual</Label>
-          <Input
-            name="stockActual"
-            type="number"
-            value={formData.stockActual}
-            onChange={handleChange}
-            required
-          />
-        </div>
+         <div>
+           <Label>Stock actual</Label>
+           <Input
+             name="stockActual"
+             type="number"
+             value={formData.stockActual}
+             onChange={handleChange}
+             required
+           />
+         </div>
 
-        <div>
-          <Label>Stock mínimo</Label>
-          <Input
-            name="stockMin"
-            type="number"
-            value={formData.stockMin}
-            onChange={handleChange}
-            required
-          />
-        </div>
+         <div>
+           <Label>Stock mínimo</Label>
+           <Input
+             name="stockMin"
+             type="number"
+             value={formData.stockMin}
+             onChange={handleChange}
+             required
+           />
+         </div>
+       </div>
 
-        <div>
-          <Label>Unidad de medida</Label>
-          <Input
-            name="unidadMedida"
-            type="number"
-            value={formData.unidadMedida}
-            onChange={handleChange}
-            required
-          />
-        </div>
-      </div>
+       {/* UNIDAD DE MEDIDA */}
+       <div className="grid gap-4 md:grid-cols-2">
+
+         <div>
+           <Label>Cantidad en unidad</Label>
+           <Input
+             name="unidadMedida"
+             type="number"
+             step="0.01"
+             value={formData.unidadMedida}
+             onChange={handleChange}
+             placeholder="ej: 1000"
+             required
+           />
+         </div>
+
+         <div>
+           <Label>Tipo de unidad</Label>
+           <Select
+             value={formData.tipoUnidad}
+             onValueChange={(value) =>
+               setFormData((prev) => ({
+                 ...prev,
+                 tipoUnidad: value,
+               }))
+             }
+           >
+             <SelectTrigger>
+               <SelectValue placeholder="Seleccionar unidad" />
+             </SelectTrigger>
+
+             <SelectContent>
+               {UNIT_OPTIONS.map((unit) => (
+                 <SelectItem key={unit.value} value={unit.value}>
+                   {unit.label}
+                 </SelectItem>
+               ))}
+             </SelectContent>
+           </Select>
+         </div>
+       </div>
 
       {/* COSTO */}
       <div>

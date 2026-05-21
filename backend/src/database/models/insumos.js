@@ -43,9 +43,24 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,
         },
+        tipoUnidad: {
+            type: DataTypes.STRING(10),
+            allowNull: false,
+            defaultValue: 'g',
+        },
         costoRef: {
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,
+        },
+        cantidadTotal: {
+            type: DataTypes.DECIMAL(10,2),
+            allowNull: false,
+            defaultValue: 0,
+        },
+        costoTotal: {
+            type: DataTypes.DECIMAL(10,2),
+            allowNull: false,
+            defaultValue: 0,
         },
         activo: {
             type: DataTypes.BOOLEAN,
@@ -61,7 +76,16 @@ module.exports = (sequelize, DataTypes) => {
         modelName: 'Insumo',
         tableName: 'insumos',
         timestamps: true,
+        hooks: {
+            beforeSave(instance) {
+                const stock = Number(instance.stockActual ?? 0);
+                const unidad = Number(instance.unidadMedida ?? 0);
+                const costo = Number(instance.costoRef ?? 0);
+                instance.cantidadTotal = (stock * unidad).toFixed(2);
+                instance.costoTotal = (stock * costo).toFixed(2);
+            },
+        },
     });
 
     return Insumo;
-}
+};

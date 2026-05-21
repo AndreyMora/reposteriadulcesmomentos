@@ -22,6 +22,10 @@ module.exports = (sequelize, DataTypes) => {
         unidadMedida: {
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,
+        },
+        tipoUnidad: {
+            type: DataTypes.STRING(10),
+            allowNull: true,
         }
     },{
         sequelize,

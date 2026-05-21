@@ -32,6 +32,11 @@ module.exports = (sequelize, DataTypes) => {
 				type: DataTypes.STRING(255),
 				allowNull: false,
 			},
+			cantidad: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 1,
+			},
 		},
 		{
 			sequelize,

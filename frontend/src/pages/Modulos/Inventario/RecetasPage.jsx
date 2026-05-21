@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { RecetasForm } from "./components/RecetasForm";
 import { RecetasTable } from "./components/RecetasTable";
 import { recetasService } from "@/lib/services/recetasService";
@@ -13,6 +14,7 @@ export function RecetasPage() {
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingReceta, setEditingReceta] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     fetchRecetas();
@@ -65,16 +67,19 @@ export function RecetasPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar esta receta?")) {
-      return;
-    }
+    setDeleteTarget(id);
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await recetasService.remove(id);
+      await recetasService.remove(deleteTarget);
       toast.success("Receta eliminada");
       fetchRecetas();
     } catch (error) {
       toast.error(error.response?.data?.message || "Error al eliminar receta");
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -104,6 +109,14 @@ export function RecetasPage() {
         data={recetas}
         onEdit={(item) => { setEditingReceta(item); setShowForm(true); }}
         onDelete={handleDelete}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar receta"
+        message="¿Estás seguro de eliminar esta receta? Esta acción no se puede deshacer."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

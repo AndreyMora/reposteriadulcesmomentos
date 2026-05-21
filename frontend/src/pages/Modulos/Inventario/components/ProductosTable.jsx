@@ -25,6 +25,7 @@ export function ProductosTable({ data, loading, onEdit, onDelete }) {
           <TableRow>
             <TableHead>Nombre</TableHead>
             <TableHead>Precio</TableHead>
+            <TableHead>Cantidad</TableHead>
             <TableHead>Receta</TableHead>
             <TableHead>Categoría</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
@@ -34,7 +35,8 @@ export function ProductosTable({ data, loading, onEdit, onDelete }) {
           {data.map((producto) => (
             <TableRow key={producto.id}>
               <TableCell>{producto.nombre}</TableCell>
-              <TableCell>{producto.precio_venta}</TableCell>
+              <TableCell>{Number(producto.precio_venta).toLocaleString('es-GT', { style: 'currency', currency: 'GTQ' })}</TableCell>
+              <TableCell className="tabular-nums">{producto.cantidad ?? 1}</TableCell>
               <TableCell>{producto.receta?.nombre || "-"}</TableCell>
               <TableCell>{producto.categoria?.nombre || "Sin categoría"}</TableCell>
               <TableCell className="flex justify-end gap-2">

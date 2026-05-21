@@ -12,7 +12,7 @@ class RecetasRepository extends BaseRepository {
 				{
 					model: Insumo,
 					as: "insumos",
-					through: { attributes: ["cantidadReq", "unidadMedida"] },
+					through: { attributes: ["cantidadReq", "unidadMedida", "tipoUnidad"] },
 				},
 			],
 			...options,
@@ -25,7 +25,7 @@ class RecetasRepository extends BaseRepository {
 				{
 					model: Insumo,
 					as: "insumos",
-					through: { attributes: ["cantidadReq", "unidadMedida"] },
+					through: { attributes: ["cantidadReq", "unidadMedida", "tipoUnidad"] },
 				},
 			],
 			...options,
@@ -36,6 +36,7 @@ class RecetasRepository extends BaseRepository {
 		const receta = await this.model.create({
 			nombre: payload.nombre,
 			descripcion: payload.descripcion,
+			cantidad: payload.cantidad ?? 1,
 		});
 
 		if (Array.isArray(payload.insumos) && payload.insumos.length > 0) {
@@ -45,6 +46,7 @@ class RecetasRepository extends BaseRepository {
 					insumoId: item.insumoId,
 					cantidadReq: item.cantidadReq,
 					unidadMedida: item.unidadMedida,
+					tipoUnidad: item.tipoUnidad || null,
 				})),
 			);
 		}
@@ -56,6 +58,7 @@ class RecetasRepository extends BaseRepository {
 		const receta = await this.updateById(id, {
 			nombre: payload.nombre,
 			descripcion: payload.descripcion,
+			cantidad: payload.cantidad ?? 1,
 		});
 
 		if (!receta) {
@@ -71,6 +74,7 @@ class RecetasRepository extends BaseRepository {
 					insumoId: item.insumoId,
 					cantidadReq: item.cantidadReq,
 					unidadMedida: item.unidadMedida,
+					tipoUnidad: item.tipoUnidad || null,
 				})),
 			);
 		}
