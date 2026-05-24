@@ -13,9 +13,27 @@ import {
 	SidebarProvider,
 	SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { Outlet } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
+import { ModeToggle } from "@/components/mode-toggle"
+
+const routeNames = {
+	inicio: "Inicio",
+	pedidos: "Pedidos",
+	ventas: "Ventas",
+	compras: "Compras",
+	inventario: "Inventario",
+	clientes: "Clientes",
+	proveedores: "Proveedores",
+	usuarios: "Usuarios",
+}
 
 export function DashboardPage() {
+	const location = useLocation()
+	// Obtiene el último segmento de la ruta: /dashboard/clientes → "clientes"
+	const segments = location.pathname.split("/").filter(Boolean)
+	const currentSegment = segments[segments.length - 1]
+	const currentPageName = routeNames[currentSegment] ?? "Inicio"
+
 	return (
 		<SidebarProvider>
 			<AppSidebar />
@@ -25,21 +43,24 @@ export function DashboardPage() {
 						<SidebarTrigger className="-ml-1" />
 						<Separator
 							orientation="vertical"
-							className="mr-2 data-[orientation=vertical]:h-4"
+							className="mr-2 h-4"
 						/>
 						<Breadcrumb>
 							<BreadcrumbList>
 								<BreadcrumbItem className="hidden md:block">
-									<BreadcrumbLink href="/dashboard">
-                                        Dashboard
+									<BreadcrumbLink href="/dashboard/inicio">
+										Dashboard
 									</BreadcrumbLink>
 								</BreadcrumbItem>
 								<BreadcrumbSeparator className="hidden md:block" />
 								<BreadcrumbItem>
-									<BreadcrumbPage>Inicio</BreadcrumbPage>
+									<BreadcrumbPage>{currentPageName}</BreadcrumbPage>
 								</BreadcrumbItem>
 							</BreadcrumbList>
 						</Breadcrumb>
+					</div>
+					<div className="ml-auto flex items-center gap-2 px-4">
+						<ModeToggle />
 					</div>
 				</header>
 				<Outlet />
@@ -47,4 +68,3 @@ export function DashboardPage() {
 		</SidebarProvider>
 	)
 }
-

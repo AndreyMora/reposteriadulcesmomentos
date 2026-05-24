@@ -6,6 +6,19 @@ class UserRepository extends BaseRepository {
 		super(User);
 	}
 
+	findAll(options = {}) {
+		return this.model.findAll({
+			...options,
+			include: [
+				{
+					model: Role,
+					as: "roles",
+					through: { attributes: [] },
+				},
+			],
+		});
+	}
+
 	findByEmail(email) {
 		return this.model.findOne({ where: { email } });
 	}

@@ -12,6 +12,8 @@ import { InventarioPage } from '@/pages/Modulos/InventarioPage'
 import { ProveedoresPage } from '@/pages/Modulos/ProveedoresPage'
 import { UsuariosPage } from '@/pages/Modulos/UsuariosPage'
 import { ClientesPage } from '@/pages/Modulos/ClientesPage'
+import { ComprasPage } from '@/pages/Modulos/Compras/ComprasPage'
+import { NuevaCompraPage } from '@/pages/Modulos/Compras/nueva/NuevaCompraPage'
 
 function App() {
 	const authContext = useAuth()
@@ -28,7 +30,7 @@ function App() {
 					path="/"
 					element={
 						authContext.isAuthenticated ? (
-							<Navigate to="/dashboard" replace />
+							<Navigate to="/dashboard/inicio" replace />
 						) : (
 							<Navigate to="/login" replace />
 						)
@@ -36,7 +38,6 @@ function App() {
 				/>
 				<Route path="/login" element={<LoginPage />} />
 				<Route
-        
 					path="/dashboard"
 					element={
 						<ProtectedRoute>
@@ -51,12 +52,12 @@ function App() {
 					<Route path="proveedores" element={<ProveedoresPage />} />
 					<Route path="usuarios" element={<UsuariosPage />} />
 					<Route path="clientes" element={<ClientesPage />} />
+					<Route path="compras" element={<ComprasPage />} />
+					<Route path="compras/nueva" element={<NuevaCompraPage />} />
 				</Route>
-          
 			</Routes>
 		</BrowserRouter>
 	)
 }
 
 export default App
-

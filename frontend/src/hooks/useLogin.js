@@ -14,11 +14,22 @@ export function useLogin() {
 		onSuccess: (data) => {
 			// Guardar accessToken y user en contexto (y sessionStorage)
 			setAuth(data.accessToken, data.user)
-			toast.success('Bienvenido!', {position: "top-center"})
+			toast.success("¡Bienvenido!", {
+				position: "top-center",
+				description: "Has iniciado sesión con éxito.",
+				duration: 4000,
+			})
 		},
 		onError: (error) => {
-			const message = error.response?.data?.message || 'Error al iniciar sesión'
-			toast.error(message, {position: "top-center"})
+			const rawMessage = error.response?.data?.message || 'Error al iniciar sesión'
+			const message = rawMessage === "Invalid credentials"
+				? "Credenciales inválidas. Por favor, verifica tu correo y contraseña."
+				: rawMessage;
+
+			toast.error("Error de Autenticación", {
+				position: "top-center",
+				description: message,
+			})
 		}
 	})
 

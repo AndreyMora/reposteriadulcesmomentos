@@ -25,13 +25,8 @@ import {
 	Package, 
 	Van, 
 	CakeSlice,
-	LifeBuoyIcon,
-	SendIcon,
-	FrameIcon,
-	PieChartIcon, 
-	MapIcon,
-	Bell,
-	AlertCircle  } from "lucide-react"
+	ShoppingBag
+} from "lucide-react"
 
 
 /* 
@@ -63,7 +58,8 @@ const navData = {
 		{
 			title: "Compras",
 			url: "/dashboard/compras",
-			icon: ("#"
+			icon: (
+				<ShoppingBag />
 			)
 		},
 		{

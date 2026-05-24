@@ -43,6 +43,11 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,
         },
+        tipoUnidad: {
+            type: DataTypes.STRING(10),
+            allowNull: false,
+            defaultValue: "g",
+        },
         costoRef: {
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,

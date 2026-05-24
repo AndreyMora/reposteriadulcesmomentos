@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { apiClient } from "@/lib/axios-client"
+import { clientesService } from "@/lib/services/clientesService"
 import { toast } from "sonner"
 
 const EMPTY_FORM = {
@@ -30,18 +30,12 @@ export function useClientes() {
 		error,
 	} = useQuery({
 		queryKey: ["clientes"],
-		queryFn: async () => {
-			const response = await apiClient.get("/clientes")
-			return response.data
-		},
+		queryFn: clientesService.list,
 	})
 
 	// ── Mutación: Crear Cliente ───────────────────────────────────────────────
 	const createMutation = useMutation({
-		mutationFn: async (payload) => {
-			const response = await apiClient.post("/clientes", payload)
-			return response.data
-		},
+		mutationFn: clientesService.create,
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({ queryKey: ["clientes"] })
 			toast.success("¡Excelente!", {
@@ -62,10 +56,7 @@ export function useClientes() {
 
 	// ── Mutación: Editar Cliente ──────────────────────────────────────────────
 	const updateMutation = useMutation({
-		mutationFn: async ({ id, payload }) => {
-			const response = await apiClient.put(`/clientes/${id}`, payload)
-			return response.data
-		},
+		mutationFn: ({ id, payload }) => clientesService.update(id, payload),
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({ queryKey: ["clientes"] })
 			toast.success("Cambios Guardados", {
@@ -87,9 +78,7 @@ export function useClientes() {
 
 	// ── Mutación: Eliminar Cliente ────────────────────────────────────────────
 	const deleteMutation = useMutation({
-		mutationFn: async (id) => {
-			await apiClient.delete(`/clientes/${id}`)
-		},
+		mutationFn: clientesService.remove,
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["clientes"] })
 			toast.success("Cliente Eliminado", {
