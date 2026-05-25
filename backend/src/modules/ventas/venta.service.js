@@ -1,7 +1,7 @@
 const BaseService = require("../_shared/crud/base.service");
 const HttpError = require("../../utils/http-error");
 const VentaRepository = require("./venta.repository");
-const { sequelize } = require("../../database/models");
+const { sequelize, Producto } = require("../../database/models");
 
 class VentaService extends BaseService {
     constructor(){
@@ -36,6 +36,7 @@ class VentaService extends BaseService {
         }
 
         const transaction = await sequelize.transaction();
+        let venta;
 
         try {
             // 1. Calcular el total acumulando los subtotales de cada producto
@@ -73,7 +74,7 @@ class VentaService extends BaseService {
             totalCalculado = Math.round((totalCalculado + Number.EPSILON) * 100) / 100;
 
             // 2. Crear la cabecera de la Venta
-            const venta = await this.repository.createVenta({
+            venta = await this.repository.createVenta({
                 clienteId: payload.clienteId,
                 userId: userId,
                 fecha: new Date(),
@@ -81,8 +82,21 @@ class VentaService extends BaseService {
                 estado: payload.estado || 'completada'
             }, { transaction });
 
-            // 3. Crear los detalles de la venta
+            // 3. Crear los detalles de la venta y actualizar inventario (stock)
             for (const detalle of detallesToInsert) {
+                const product = await Producto.findByPk(detalle.productoId, { transaction });
+                if (!product) {
+                    throw new HttpError(404, "Producto no encontrado");
+                }
+
+                if (product.cantidad < detalle.cantidad) {
+                    throw new HttpError(400, `Stock insuficiente para "${product.nombre}". Disponible: ${product.cantidad}, Solicitado: ${detalle.cantidad}`);
+                }
+
+                // Descontar cantidad del inventario
+                product.cantidad -= detalle.cantidad;
+                await product.save({ transaction });
+
                 await this.repository.createDetalle({
                     ventaId: venta.id,
                     productoId: detalle.productoId,
@@ -100,15 +114,28 @@ class VentaService extends BaseService {
                 fechaPago: new Date()
             }, { transaction });
 
+            // 4.5 Generar Comprobante secuencial
+            const nextNumero = await this.repository.getNextComprobanteNumero({ transaction });
+            await this.repository.createComprobante({
+                ventaId: venta.id,
+                clienteId: payload.clienteId,
+                tipo: payload.aplicarIva ? "Factura" : "Comprobante",
+                numero: nextNumero,
+                fechaEmision: new Date(),
+                total: totalCalculado
+            }, { transaction });
+
             await transaction.commit();
 
-            // 5. Devolver la venta creada con todo su detalle eager-loaded
-            return await this.repository.findByIdWithDetails(venta.id);
-
         } catch (error) {
-            await transaction.rollback();
+            if (transaction && !transaction.finished) {
+                await transaction.rollback();
+            }
             throw error;
         }
+
+        // 5. Devolver la venta creada con todo su detalle eager-loaded
+        return await this.repository.findByIdWithDetails(venta.id);
     }
 }
 

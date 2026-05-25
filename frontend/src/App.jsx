@@ -45,6 +45,7 @@ function App() {
 						</ProtectedRoute>
 					}
 				>
+					<Route index element={<Navigate to="/dashboard/inicio" replace />} />
 					<Route path="inicio" element={<InicioPage />} />
 					<Route path="pedidos" element={<PedidosPage />} />
 					<Route path="ventas" element={<VentasPage />} />

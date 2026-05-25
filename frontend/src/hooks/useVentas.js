@@ -19,6 +19,7 @@ export function useVentas() {
 	const [aplicarIva, setAplicarIva] = React.useState(true)
 	const [selectedClienteId, setSelectedClienteId] = React.useState("")
 	const [selectedMetodoId, setSelectedMetodoId] = React.useState("")
+	const [lastCompletedSale, setLastCompletedSale] = React.useState(null)
 
 	// ── Queries para alimentar el POS ────────────────────────────────────────
 	const {
@@ -48,6 +49,15 @@ export function useVentas() {
 		queryFn: metodosPagoService.list,
 	})
 
+	const {
+		data: ventas = [],
+		isLoading: isLoadingVentas,
+		isError: isErrorVentas,
+	} = useQuery({
+		queryKey: ["ventas"],
+		queryFn: ventasService.list,
+	})
+
 	// ── Mutación para registrar la Venta ──────────────────────────────────────
 	const createVentaMutation = useMutation({
 		mutationFn: ventasService.create,
@@ -58,6 +68,7 @@ export function useVentas() {
 				description: `La venta por un total de ${formatQ(data.total)} fue registrada correctamente.`,
 				duration: 5000,
 			})
+			setLastCompletedSale(data)
 			// Limpiar estados
 			clearCart()
 		},
@@ -95,7 +106,8 @@ export function useVentas() {
 			const matchesCategory = selectedCategory === "all" || (p.categoria && p.categoria.id === selectedCategory)
 			const matchesSearch = p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
 				(p.descripcion && p.descripcion.toLowerCase().includes(searchTerm.toLowerCase()))
-			return matchesCategory && matchesSearch
+			const matchesStock = p.cantidad > 0
+			return matchesCategory && matchesSearch && matchesStock
 		})
 	}, [productos, selectedCategory, searchTerm])
 
@@ -128,6 +140,13 @@ export function useVentas() {
 		setCart((prev) => {
 			const existing = prev.find((item) => item.id === product.id)
 			if (existing) {
+				if (existing.quantity >= product.cantidad) {
+					toast.error("Stock insuficiente", {
+						position: "top-center",
+						description: `No hay más de ${product.cantidad} unidades disponibles de "${product.nombre}".`,
+					})
+					return prev
+				}
 				return prev.map((item) =>
 					item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
 				)
@@ -139,6 +158,7 @@ export function useVentas() {
 					name: product.nombre,
 					price: Number(product.precio_venta),
 					quantity: 1,
+					maxStock: product.cantidad
 				},
 			]
 		})
@@ -147,9 +167,20 @@ export function useVentas() {
 	const updateQuantity = (id, delta) => {
 		setCart((prev) => {
 			return prev
-				.map((item) =>
-					item.id === id ? { ...item, quantity: Math.max(0, item.quantity + delta) } : item
-				)
+				.map((item) => {
+					if (item.id === id) {
+						const newQty = item.quantity + delta
+						if (newQty > item.maxStock) {
+							toast.error("Stock insuficiente", {
+								position: "top-center",
+								description: `No hay más de ${item.maxStock} unidades disponibles.`,
+							})
+							return item
+						}
+						return { ...item, quantity: Math.max(0, newQty) }
+					}
+					return item
+				})
 				.filter((item) => item.quantity > 0)
 		})
 	}
@@ -240,6 +271,7 @@ export function useVentas() {
 		// Listas auxiliares
 		clientes,
 		metodosPago,
+		ventas,
 
 		// Selección actual
 		selectedClienteId,
@@ -253,6 +285,8 @@ export function useVentas() {
 		setDiscount,
 		aplicarIva,
 		setAplicarIva,
+		lastCompletedSale,
+		setLastCompletedSale,
 
 		// Cálculos
 		subtotal,
@@ -273,6 +307,8 @@ export function useVentas() {
 		// Estados de carga/error
 		isLoading,
 		isError,
+		isLoadingVentas,
+		isErrorVentas,
 		isPendingSale: createVentaMutation.isPending,
 	}
 }

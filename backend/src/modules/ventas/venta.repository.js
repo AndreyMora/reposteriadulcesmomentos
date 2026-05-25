@@ -1,4 +1,4 @@
-const { Venta, DetalleVenta, PagoVentas, Cliente, User, Producto, MetodoPago } = require('../../database/models');
+const { Venta, DetalleVenta, PagoVentas, Cliente, User, Producto, MetodoPago, Comprobante } = require('../../database/models');
 const BaseRepository = require('../_shared/crud/base.repository');
 
 class VentaRepository extends BaseRepository {
@@ -18,6 +18,18 @@ class VentaRepository extends BaseRepository {
         return PagoVentas.create(payload, options);
     }
 
+    createComprobante(payload, options = {}) {
+        return Comprobante.create(payload, options);
+    }
+
+    async getNextComprobanteNumero(options = {}) {
+        const lastComprobante = await Comprobante.findOne({
+            order: [['numero', 'DESC']],
+            ...options
+        });
+        return lastComprobante ? lastComprobante.numero + 1 : 1;
+    }
+
     findAllWithDetails(options = {}) {
         return this.model.findAll({
             ...options,
@@ -30,7 +42,7 @@ class VentaRepository extends BaseRepository {
                 {
                     model: User,
                     as: 'user',
-                    attributes: ['id', 'nombre', 'email']
+                    attributes: ['id', 'firstName', 'lastName', 'email']
                 },
                 {
                     model: DetalleVenta,
@@ -53,6 +65,11 @@ class VentaRepository extends BaseRepository {
                             attributes: ['id', 'nombre']
                         }
                     ]
+                },
+                {
+                    model: Comprobante,
+                    as: 'comprobantes',
+                    attributes: ['id', 'tipo', 'numero', 'fechaEmision', 'total']
                 }
             ],
             order: [['createdAt', 'DESC']]
@@ -71,7 +88,7 @@ class VentaRepository extends BaseRepository {
                 {
                     model: User,
                     as: 'user',
-                    attributes: ['id', 'nombre', 'email']
+                    attributes: ['id', 'firstName', 'lastName', 'email']
                 },
                 {
                     model: DetalleVenta,
@@ -94,6 +111,11 @@ class VentaRepository extends BaseRepository {
                             attributes: ['id', 'nombre']
                         }
                     ]
+                },
+                {
+                    model: Comprobante,
+                    as: 'comprobantes',
+                    attributes: ['id', 'tipo', 'numero', 'fechaEmision', 'total']
                 }
             ]
         });
