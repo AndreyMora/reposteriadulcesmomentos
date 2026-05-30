@@ -1,120 +1,129 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Plus, Search, Edit2, Trash2, AlertTriangle } from "lucide-react";
+import { useRecetas } from "@/hooks/useRecetas";
+import { useInsumos } from "@/hooks/useInsumos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { RecetasForm } from "./components/RecetasForm";
-import { RecetasTable } from "./components/RecetasTable";
-import { recetasService } from "@/lib/services/recetasService";
-import { insumosService } from "@/lib/services/insumosService";
 
 export function RecetasPage() {
-  const [recetas, setRecetas] = useState([]);
-  const [insumos, setInsumos] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-  const [editingReceta, setEditingReceta] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const {
+    filtered,
+    isLoading,
+    isError,
+    error,
+    search,
+    setSearch,
+    isSheetOpen,
+    selected,
+    openCreate,
+    openEdit,
+    closeSheet,
+    handleSubmit,
+    isSubmitting,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    isDeleting,
+  } = useRecetas();
 
-  useEffect(() => {
-    fetchRecetas();
-    fetchInsumos();
-  }, []);
+  const { insumos } = useInsumos();
 
-  const fetchRecetas = async () => {
-    try {
-      setLoading(true);
-      const data = await recetasService.list();
-      setRecetas(data);
-    } catch (error) {
-      toast.error("Error al cargar recetas");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchInsumos = async () => {
-    try {
-      const data = await insumosService.list();
-      setInsumos(data);
-    } catch (error) {
-      toast.error("Error al cargar insumos");
-    }
-  };
-
-  const handleCreate = async (payload) => {
-    try {
-      await recetasService.create(payload);
-      toast.success("Receta guardada");
-      setShowForm(false);
-      setEditingReceta(null);
-      fetchRecetas();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al crear receta");
-    }
-  };
-
-  const handleUpdate = async (id, payload) => {
-    try {
-      await recetasService.update(id, payload);
-      toast.success("Receta actualizada");
-      setShowForm(false);
-      setEditingReceta(null);
-      fetchRecetas();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al actualizar receta");
-    }
-  };
-
-  const handleDelete = async (id) => {
-    setDeleteTarget(id);
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      await recetasService.remove(deleteTarget);
-      toast.success("Receta eliminada");
-      fetchRecetas();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al eliminar receta");
-    } finally {
-      setDeleteTarget(null);
-    }
-  };
+  if (isSheetOpen) {
+    return (
+      <div className="py-4">
+        <RecetasForm
+          recipe={selected}
+          insumos={insumos}
+          onSubmit={handleSubmit}
+          onCancel={closeSheet}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Recetas de insumos</h1>
-          <p className="text-sm text-muted-foreground">Define combinaciones de insumos para usar en productos.</p>
+    <div className="flex flex-col gap-4 py-4">
+      <div className="flex items-center justify-between">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Buscar receta..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-        <Button onClick={() => { setShowForm(true); setEditingReceta(null); }}>
+        <Button onClick={openCreate}>
+          <Plus className="mr-2 h-4 w-4" />
           Nueva receta
         </Button>
       </div>
 
-      {showForm && (
-        <RecetasForm
-          recipe={editingReceta}
-          insumos={insumos}
-          onSubmit={editingReceta ? (data) => handleUpdate(editingReceta.id, data) : handleCreate}
-          onCancel={() => { setShowForm(false); setEditingReceta(null); }}
-        />
-      )}
-
-      <RecetasTable
-        loading={loading}
-        data={recetas}
-        onEdit={(item) => { setEditingReceta(item); setShowForm(true); }}
-        onDelete={handleDelete}
-      />
+      <div className="rounded-md border">
+        {isLoading ? (
+          <div className="p-6 space-y-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center gap-3 p-12 text-center">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <p className="text-sm text-muted-foreground">{error?.message || "Error al cargar recetas."}</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground">
+            {search ? "No se encontraron recetas." : "No hay recetas registradas."}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Descripción</TableHead>
+                <TableHead>Cantidad</TableHead>
+                <TableHead>Núm. insumos</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((receta) => (
+                <TableRow key={receta.id}>
+                  <TableCell className="font-medium">{receta.nombre}</TableCell>
+                  <TableCell className="text-muted-foreground max-w-[200px] truncate" title={receta.descripcion}>
+                    {receta.descripcion || "—"}
+                  </TableCell>
+                  <TableCell>{receta.cantidad ?? "—"}</TableCell>
+                  <TableCell>{receta.detalleReceta?.length ?? receta.insumos?.length ?? "—"}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(receta)}>
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(receta)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Eliminar receta"
-        message="¿Estás seguro de eliminar esta receta? Esta acción no se puede deshacer."
+        message={`¿Estás seguro de eliminar "${deleteTarget?.nombre}"? Esta acción no se puede deshacer.`}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

@@ -1,119 +1,138 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Plus, Search, Edit2, Trash2, AlertTriangle } from "lucide-react";
+import { useProductos } from "@/hooks/useProductos";
+import { useRecetas } from "@/hooks/useRecetas";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProductosForm } from "./components/ProductosForm";
-import { ProductosTable } from "./components/ProductosTable";
-import { productosService } from "@/lib/services/productosService";
-import { recetasService } from "@/lib/services/recetasService";
+
+function formatQ(amount) {
+  return `Q ${Number(amount || 0).toFixed(2)}`;
+}
 
 export function ProductosPage() {
-  const [productos, setProductos] = useState([]);
-  const [recetas, setRecetas] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-  const [editingProducto, setEditingProducto] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const {
+    filtered,
+    isLoading,
+    isError,
+    error,
+    search,
+    setSearch,
+    isSheetOpen,
+    selected,
+    openCreate,
+    openEdit,
+    closeSheet,
+    handleSubmit,
+    isSubmitting,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    isDeleting,
+  } = useProductos();
 
-  useEffect(() => {
-    fetchProductos();
-    fetchRecetas();
-  }, []);
+  const { recetas } = useRecetas();
 
-  const fetchProductos = async () => {
-    try {
-      setLoading(true);
-      const data = await productosService.list();
-      setProductos(data);
-    } catch (error) {
-      toast.error("Error al cargar productos");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchRecetas = async () => {
-    try {
-      const data = await recetasService.list();
-      setRecetas(data);
-    } catch (error) {
-      toast.error("Error al cargar recetas");
-    }
-  };
-
-  const handleCreate = async (payload) => {
-    try {
-      await productosService.create(payload);
-      toast.success("Producto creado");
-      setShowForm(false);
-      setEditingProducto(null);
-      fetchProductos();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al crear producto");
-    }
-  };
-
-  const handleUpdate = async (id, payload) => {
-    try {
-      await productosService.update(id, payload);
-      toast.success("Producto actualizado");
-      setShowForm(false);
-      setEditingProducto(null);
-      fetchProductos();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al actualizar producto");
-    }
-  };
-
-  const handleDelete = async (id) => {
-    setDeleteTarget(id);
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      await productosService.remove(deleteTarget);
-      toast.success("Producto eliminado");
-      fetchProductos();
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al eliminar producto");
-    } finally {
-      setDeleteTarget(null);
-    }
-  };
+  if (isSheetOpen) {
+    return (
+      <div className="py-4">
+        <ProductosForm
+          product={selected}
+          recetas={recetas}
+          onSubmit={handleSubmit}
+          onCancel={closeSheet}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Productos</h1>
-          <p className="text-sm text-muted-foreground">Crea productos a partir de recetas existentes.</p>
+    <div className="flex flex-col gap-4 py-4">
+      <div className="flex items-center justify-between">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Buscar producto..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-        <Button onClick={() => { setShowForm(true); setEditingProducto(null); }}>
+        <Button onClick={openCreate}>
+          <Plus className="mr-2 h-4 w-4" />
           Nuevo producto
         </Button>
       </div>
 
-      {showForm && (
-        <ProductosForm
-          product={editingProducto}
-          recetas={recetas}
-          onSubmit={editingProducto ? (data) => handleUpdate(editingProducto.id, data) : handleCreate}
-          onCancel={() => { setShowForm(false); setEditingProducto(null); }}
-        />
-      )}
-
-      <ProductosTable
-        loading={loading}
-        data={productos}
-        onEdit={(item) => { setEditingProducto(item); setShowForm(true); }}
-        onDelete={handleDelete}
-      />
+      <div className="rounded-md border">
+        {isLoading ? (
+          <div className="p-6 space-y-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center gap-3 p-12 text-center">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <p className="text-sm text-muted-foreground">{error?.message || "Error al cargar productos."}</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground">
+            {search ? "No se encontraron productos." : "No hay productos registrados."}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Categoría</TableHead>
+                <TableHead>Precio venta</TableHead>
+                <TableHead>Cantidad</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((producto) => (
+                <TableRow key={producto.id}>
+                  <TableCell className="font-medium">{producto.nombre}</TableCell>
+                  <TableCell className="text-muted-foreground">{producto.categoria?.nombre || "—"}</TableCell>
+                  <TableCell>{producto.precio_venta ? formatQ(producto.precio_venta) : "—"}</TableCell>
+                  <TableCell>{producto.cantidad ?? "—"}</TableCell>
+                  <TableCell>
+                    <Badge variant={producto.activo !== false ? "default" : "secondary"}>
+                      {producto.activo !== false ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(producto)}>
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(producto)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Eliminar producto"
-        message="¿Estás seguro de eliminar este producto? Esta acción no se puede deshacer."
+        message={`¿Estás seguro de eliminar "${deleteTarget?.nombre}"? Esta acción no se puede deshacer.`}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

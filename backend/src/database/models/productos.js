@@ -50,6 +50,11 @@ module.exports = (sequelize, DataTypes) => {
         activo: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
+        },
+        cantidad: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 1,
         }
     },{
         sequelize,

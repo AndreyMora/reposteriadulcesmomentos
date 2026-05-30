@@ -19,7 +19,7 @@ export function ProductosTable({ data, loading, onEdit, onDelete }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl bg-background shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>

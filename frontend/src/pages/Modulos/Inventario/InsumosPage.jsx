@@ -1,133 +1,140 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Plus, Search, Edit2, Trash2, AlertTriangle } from "lucide-react";
+import { useInsumos } from "@/hooks/useInsumos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { InsumosForm } from "./components/InsumosForm";
-import { InsumosTable } from "./components/InsumosTable";
-import { insumosService } from "@/lib/services/insumosService";
+
+function formatQ(amount) {
+  return `Q ${Number(amount || 0).toFixed(2)}`;
+}
 
 export function InsumosPage() {
-  const [insumos, setInsumos] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
-  const [editingInsumo, setEditingInsumo] = useState(null);
-  const [showForm, setShowForm] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const {
+    filtered,
+    isLoading,
+    isError,
+    error,
+    search,
+    setSearch,
+    isSheetOpen,
+    selected,
+    openCreate,
+    openEdit,
+    closeSheet,
+    handleSubmit,
+    isSubmitting,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    isDeleting,
+  } = useInsumos();
 
-  useEffect(() => {
-    fetchInsumos();
-  }, []);
-
-  const fetchInsumos = async (query) => {
-    try {
-      setLoading(true);
-      const data = await insumosService.list(query);
-      setInsumos(data);
-    } catch (error) {
-      toast.error("Error al cargar insumos");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSearch = async (value) => {
-    setSearch(value);
-    fetchInsumos(value);
-  };
-
-  const handleCreate = async (payload) => {
-    try {
-      await insumosService.create(payload);
-      toast.success("Insumo guardado");
-      setShowForm(false);
-      setEditingInsumo(null);
-      fetchInsumos(search);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al crear insumo");
-    }
-  };
-
-  const handleUpdate = async (id, payload) => {
-    try {
-      await insumosService.update(id, payload);
-      toast.success("Insumo actualizado");
-      setShowForm(false);
-      setEditingInsumo(null);
-      fetchInsumos(search);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al actualizar insumo");
-    }
-  };
-
-  const handleAddStock = async (id, quantity, currentStock) => {
-    try {
-      await insumosService.update(id, { stockActual: currentStock + quantity });
-      toast.success(`Stock actualizado: +${quantity}`);
-      fetchInsumos(search);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al actualizar stock");
-    }
-  };
-
-  const handleDelete = async (id) => {
-    setDeleteTarget(id);
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      await insumosService.remove(deleteTarget);
-      toast.success("Insumo eliminado");
-      fetchInsumos(search);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error al eliminar insumo");
-    } finally {
-      setDeleteTarget(null);
-    }
-  };
+  if (isSheetOpen) {
+    return (
+      <div className="py-4">
+        <InsumosForm
+          insumo={selected}
+          onSubmit={handleSubmit}
+          onCancel={closeSheet}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Insumos</h1>
-          <p className="text-sm text-muted-foreground">Gestiona los insumos del inventario.</p>
-        </div>
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4 py-4">
+      <div className="flex items-center justify-between">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nombre"
+            className="pl-9"
+            placeholder="Buscar insumo..."
             value={search}
-            onChange={(event) => handleSearch(event.target.value)}
-            className="min-w-[220px]"
+            onChange={(e) => setSearch(e.target.value)}
           />
-          <Button onClick={() => { setShowForm(true); setEditingInsumo(null); }}>
-            Nuevo insumo
-          </Button>
         </div>
+        <Button onClick={openCreate}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nuevo insumo
+        </Button>
       </div>
 
-      {showForm && (
-        <InsumosForm
-          insumo={editingInsumo}
-          onSubmit={editingInsumo ? (data) => handleUpdate(editingInsumo.id, data) : handleCreate}
-          onCancel={() => { setShowForm(false); setEditingInsumo(null); }}
-        />
-      )}
-
-      <InsumosTable
-        loading={loading}
-        data={insumos}
-        onEdit={(item) => { setEditingInsumo(item); setShowForm(true); }}
-        onDelete={handleDelete}
-        onAddStock={handleAddStock}
-      />
+      <div className="rounded-md border">
+        {isLoading ? (
+          <div className="p-6 space-y-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center gap-3 p-12 text-center">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <p className="text-sm text-muted-foreground">{error?.message || "Error al cargar insumos."}</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground">
+            {search ? "No se encontraron insumos." : "No hay insumos registrados."}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Proveedor</TableHead>
+                <TableHead>Stock actual</TableHead>
+                <TableHead>Stock mínimo</TableHead>
+                <TableHead>Unidad</TableHead>
+                <TableHead>Costo</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((insumo) => (
+                <TableRow key={insumo.id}>
+                  <TableCell className="font-medium">{insumo.nombre}</TableCell>
+                  <TableCell className="text-muted-foreground">{insumo.proveedor?.nombre || "—"}</TableCell>
+                  <TableCell>{insumo.stockActual ?? "—"}</TableCell>
+                  <TableCell>{insumo.stockMin ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {insumo.unidadMedida != null ? `${Number(insumo.unidadMedida)} ${insumo.tipoUnidad || ""}` : "—"}
+                  </TableCell>
+                  <TableCell>{insumo.costoRef ? formatQ(insumo.costoRef) : "—"}</TableCell>
+                  <TableCell>
+                    <Badge variant={insumo.activo !== false ? "default" : "secondary"}>
+                      {insumo.activo !== false ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(insumo)}>
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(insumo)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Eliminar insumo"
-        message="¿Estás seguro de eliminar este insumo? Esta acción no se puede deshacer."
+        message={`¿Estás seguro de eliminar "${deleteTarget?.nombre}"? Esta acción no se puede deshacer.`}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

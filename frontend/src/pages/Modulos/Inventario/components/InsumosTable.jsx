@@ -23,7 +23,7 @@ export function InsumosTable({ data, loading, onEdit, onDelete, onAddStock }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl bg-background shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>

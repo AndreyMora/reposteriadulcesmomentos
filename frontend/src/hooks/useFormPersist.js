@@ -1,28 +1,26 @@
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 
-export function useFormPersist(key, formData, setFormData) {
+export function useFormPersist(key, state, setState) {
   useEffect(() => {
     const saved = sessionStorage.getItem(key);
     if (saved) {
       try {
-        setFormData(JSON.parse(saved));
+        setState(JSON.parse(saved));
       } catch {
         sessionStorage.removeItem(key);
       }
     }
     return () => sessionStorage.removeItem(key);
-  }, []);
+  }, [key, setState]);
 
-  const persist = useCallback(
-    (updater) => {
-      setFormData((prev) => {
-        const next = typeof updater === "function" ? updater(prev) : updater;
-        sessionStorage.setItem(key, JSON.stringify(next));
-        return next;
-      });
-    },
-    [key, setFormData],
-  );
+  const updateState = (updater) => {
+    setState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      sessionStorage.setItem(key, JSON.stringify(next));
+      return next;
+    });
+  };
 
-  return persist;
+  return updateState;
+}
 }
